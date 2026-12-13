@@ -4469,10 +4469,14 @@ fn _input_os_password(p: String, activate: bool, interface: impl Interface) {
 
 /// Auto Login. A peer that can check for its logon or lock screen gets the password and types it
 /// itself, only if it is there right then. Keys typed from here land in whatever has focus if the
-/// screen is not locked by the time they arrive.
+/// screen is not locked by the time they arrive, so any other peer gets nothing, unlike upstream.
 pub fn auto_login(p: String, pi: &PeerInfo, interface: impl Interface) {
     if !is_peer_handling_os_login(pi) {
-        input_os_password(p, true, interface);
+        log::info!(
+            "Auto login skipped, {} {} cannot check for its lock screen",
+            pi.platform,
+            pi.version
+        );
         return;
     }
     std::thread::spawn(move || {
@@ -5991,5 +5995,27 @@ mod kx_tests {
         let (seen, decrypted) = handshake(KX_VERSION_LATEST, Some(0)).await;
         assert_eq!(seen.picked, 1);
         assert!(!seen.decrypted && !decrypted);
+    }
+}
+
+#[cfg(test)]
+mod auto_login_tests {
+    use super::*;
+
+    #[test]
+    fn only_peers_that_check_their_lock_screen_get_the_password() {
+        let handles = |platform: &str, version: &str| {
+            is_peer_handling_os_login(&PeerInfo {
+                platform: platform.to_owned(),
+                version: version.to_owned(),
+                ..Default::default()
+            })
+        };
+        assert!(handles(crate::common::PLATFORM_MACOS, "1.5.1"));
+        assert!(handles(crate::common::PLATFORM_WINDOWS, "1.5.1"));
+        assert!(!handles(crate::common::PLATFORM_MACOS, "1.5.0"));
+        assert!(!handles(crate::common::PLATFORM_WINDOWS, "1.5.0"));
+        assert!(!handles(crate::common::PLATFORM_LINUX, "1.5.1"));
+        assert!(!handles(crate::common::PLATFORM_ANDROID, "1.5.1"));
     }
 }
