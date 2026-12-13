@@ -133,17 +133,56 @@ class CredentialVault {
   );
 }
 
+/// Whether [peerId] is an IP address, with or without a port, on the local
+/// network. Host names are not: nothing here knows what they resolved to.
+bool isLanAddress(String peerId) {
+  var host = peerId;
+  final bracketed = RegExp(r'^\[(.+)\](:\d{1,5})?$').firstMatch(peerId);
+  if (bracketed != null) {
+    host = bracketed[1]!;
+  } else if (peerId.contains('.') && !peerId.contains('::')) {
+    host = peerId.replaceFirst(RegExp(r':\d{1,5}$'), '');
+  }
+  // The system resolver reads 010.0.0.1 as octal, which is 8.0.0.1.
+  if (RegExp(r'(^|[.:])0\d+\.|\.0\d').hasMatch(host)) return false;
+  List<int> b;
+  try {
+    if (host.contains(':')) {
+      b = Uri.parseIPv6Address(host.replaceFirst(RegExp(r'%[\w.-]+$'), ''));
+      final mapped =
+          b.take(10).every((v) => v == 0) && b[10] == 0xff && b[11] == 0xff;
+      if (!mapped) {
+        return b.take(15).every((v) => v == 0) && b[15] == 1 || // ::1
+            b[0] & 0xfe == 0xfc || // fc00::/7
+            b[0] == 0xfe && b[1] & 0xc0 == 0x80; // fe80::/10
+      }
+      b = b.sublist(12);
+    } else {
+      b = Uri.parseIPv4Address(host);
+    }
+  } on FormatException {
+    return false;
+  }
+  return b[0] == 10 ||
+      b[0] == 127 ||
+      b[0] == 172 && b[1] & 0xf0 == 16 ||
+      b[0] == 192 && b[1] == 168 ||
+      b[0] == 169 && b[1] == 254;
+}
+
 /// Why a password must not be typed into the session right now, or null.
 String? vaultSendBlock({
   required bool connected,
   required bool viewOnly,
   required bool keyboard,
   required bool? secure,
+  required bool lan,
 }) {
   // `secure` is null while (re)connecting.
   if (!connected || secure == null) return VaultException.sessionLost;
   if (viewOnly || !keyboard) return VaultException.noInput;
-  if (!secure) return VaultException.insecure;
+  // Connecting by IP address is never encrypted. That is accepted on the LAN.
+  if (!secure && !lan) return VaultException.insecure;
   return null;
 }
 

@@ -804,7 +804,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("vault-failed-tip", "无法访问已存密码，没有发送任何内容。"),
         ("vault-session-lost-tip", "会话未连接或中途断开过，没有继续发送。"),
         ("vault-no-input-tip", "当前会话是仅查看模式或没有键盘权限，没有发送任何内容。"),
-        ("vault-insecure-tip", "当前连接未加密，没有发送任何内容。用 IP 地址或域名直连不会加密，请改用对方的 RustDesk ID 连接。如果已经用的是 ID，请检查设置里的 ID 服务器和 Key。"),
+        ("vault-insecure-tip", "当前连接未加密，没有发送任何内容。在同一局域网内，请用对方的 IP 地址直连，不要用代理；其他情况请用 RustDesk ID 连接，并检查设置里的 ID 服务器和 Key。"),
         ("vault-unlinked-tip", "这条密码没有绑定当前设备。"),
         ("vault-remote-clipboard-tip", "密码含有非 ASCII 字符，Wayland 设备会经由剪贴板接收，因此没有发送。"),
         ("vault-paste-tip", "请直接输入密码。会话期间复制的文字可能会同步到远端剪贴板。"),

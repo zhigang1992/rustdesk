@@ -42,10 +42,13 @@ class _SessionTarget implements VaultTarget {
   final FFI ffi;
   @override
   final String peerId;
+
+  /// A proxy would carry the plaintext somewhere else.
+  final bool proxied;
   late final StreamSubscription<bool> _sub;
   bool _interrupted = false;
 
-  _SessionTarget(this.ffi) : peerId = ffi.id {
+  _SessionTarget(this.ffi, {required this.proxied}) : peerId = ffi.id {
     // Set again by every reconnect, until the first new frame.
     _sub = ffi.ffiModel.waitForFirstImage.listen((waiting) {
       if (waiting) _interrupted = true;
@@ -71,6 +74,7 @@ class _SessionTarget implements VaultTarget {
         viewOnly: ffi.ffiModel.viewOnly,
         keyboard: ffi.ffiModel.keyboard,
         secure: ffi.ffiModel.secure,
+        lan: ffi.ffiModel.direct == true && isLanAddress(peerId) && !proxied,
       );
 
   @override
@@ -104,8 +108,11 @@ Future<void> handleSendSavedPassword(FFI ffi) async {
   Future<void> send() async {
     if (_vaultOpen) return;
     _vaultOpen = true;
-    final target = _SessionTarget(ffi);
+    _SessionTarget? target;
     try {
+      final socks = await bind.mainGetSocks();
+      target =
+          _SessionTarget(ffi, proxied: socks.isNotEmpty && socks[0].isNotEmpty);
       final block = target.block;
       if (block != null) throw VaultException(block);
       final label = _peerLabel(ffi);
@@ -113,7 +120,7 @@ Future<void> handleSendSavedPassword(FFI ffi) async {
         (setState, close, context) => CustomAlertDialog(
           title: Text(translate('Send saved password')),
           content: CredentialVaultView(
-            peerId: target.peerId,
+            peerId: target!.peerId,
             peerLabel: label,
             onPick: close,
           ),
@@ -139,7 +146,7 @@ Future<void> handleSendSavedPassword(FFI ffi) async {
             timeout: const Duration(seconds: 8));
       }
     } finally {
-      target.dispose();
+      target?.dispose();
       _vaultOpen = false;
     }
   }

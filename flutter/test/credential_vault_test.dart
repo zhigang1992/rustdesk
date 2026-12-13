@@ -43,8 +43,11 @@ class _FakeTarget implements VaultTarget {
   String peerId = '123';
   @override
   bool isWayland = false;
+  String? Function()? blockOf;
+  String? _block;
+  set block(String? value) => _block = value;
   @override
-  String? block;
+  String? get block => blockOf != null ? blockOf!() : _block;
 
   @override
   Future<void> type(String text) async => sent.add(text);
@@ -96,6 +99,25 @@ void main() {
       expect(target.sent, isEmpty);
     });
 
+    test('a reconnect is judged by the new connection', () async {
+      bool? secure = false;
+      var lan = true;
+      target.blockOf = () => vaultSendBlock(
+          connected: true,
+          viewOnly: false,
+          keyboard: true,
+          secure: secure,
+          lan: lan);
+      expect(await send('a'), isNull);
+      vault.duringPrompt = () => secure = null;
+      expect(await send('a'), VaultException.sessionLost);
+      vault.duringPrompt = null;
+      secure = false;
+      lan = false;
+      expect(await send('a'), VaultException.insecure);
+      expect(target.sent, ['fake pw ']);
+    });
+
     test('a refused unlock sends nothing', () async {
       vault.refusal = const VaultException(VaultException.cancelled);
       expect(await send('a'), VaultException.cancelled);
@@ -124,18 +146,97 @@ void main() {
             {bool connected = true,
             bool viewOnly = false,
             bool keyboard = true,
-            bool? secure = true}) =>
+            bool? secure = true,
+            bool lan = false}) =>
         vaultSendBlock(
             connected: connected,
             viewOnly: viewOnly,
             keyboard: keyboard,
-            secure: secure);
+            secure: secure,
+            lan: lan);
     expect(block(), isNull);
     expect(block(connected: false), VaultException.sessionLost);
     expect(block(viewOnly: true), VaultException.noInput);
     expect(block(keyboard: false), VaultException.noInput);
     expect(block(secure: false), VaultException.insecure);
     expect(block(secure: null), VaultException.sessionLost);
+
+    expect(block(secure: false, lan: true), isNull);
+    expect(block(secure: null, lan: true), VaultException.sessionLost);
+    expect(block(secure: false, lan: true, connected: false),
+        VaultException.sessionLost);
+    expect(block(secure: false, lan: true, viewOnly: true),
+        VaultException.noInput);
+    expect(block(secure: false, lan: true, keyboard: false),
+        VaultException.noInput);
+  });
+
+  test('only local network IP addresses count as LAN', () {
+    for (final ip in [
+      '10.0.0.0',
+      '10.255.255.255',
+      '172.16.0.0',
+      '172.31.255.255',
+      '192.168.0.0',
+      '192.168.255.255',
+      '169.254.0.1',
+      '127.0.0.1',
+      '192.168.93.138:21118',
+      '::1',
+      '[::1]:21118',
+      'fe80::1',
+      'febf::1',
+      'fe80::1%en0',
+      '[fe80::1%en0]:21118',
+      'fc00::1',
+      'FDFF::1',
+      '[fd00::1]',
+      '::ffff:192.168.1.2',
+      '[::ffff:10.0.0.1]:21118',
+      '::ffff:c0a8:102',
+    ]) {
+      expect(isLanAddress(ip), isTrue, reason: ip);
+    }
+    for (final other in [
+      '9.255.255.255',
+      '11.0.0.0',
+      '172.15.255.255',
+      '172.32.0.0',
+      '192.167.255.255',
+      '192.169.0.0',
+      '169.253.255.255',
+      '169.255.0.0',
+      '126.255.255.255',
+      '128.0.0.0',
+      '100.64.0.1',
+      '8.8.8.8:21118',
+      '0.0.0.0',
+      '010.0.0.1',
+      '10.0.0.010',
+      '::ffff:010.0.0.1',
+      '::',
+      '::2',
+      'fe7f::1',
+      'fec0::1',
+      'fbff::1',
+      'fe00::1',
+      '2001:db8::1',
+      '[2001:db8::1]:21118',
+      '::ffff:8.8.8.8',
+      '::10.0.0.1',
+      '64:ff9b::10.0.0.1',
+      '114787302',
+      '10',
+      '10.1',
+      '192.168.1.2@example.com',
+      '192.168.1.2/r',
+      '192.168.1.2.example.com:21118',
+      'nas.local:21118',
+      'localhost',
+      '',
+    ]) {
+      expect(isLanAddress(other), isFalse, reason: other);
+    }
   });
 
   test('native error codes reach the caller', () async {

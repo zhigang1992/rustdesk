@@ -293,7 +293,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("vault-failed-tip", "The saved passwords could not be accessed. Nothing was sent."),
         ("vault-session-lost-tip", "The session is not connected or was interrupted. Nothing more was sent."),
         ("vault-no-input-tip", "This session is view only or has no keyboard permission. Nothing was sent."),
-        ("vault-insecure-tip", "This connection is not encrypted, so nothing was sent. Connecting by IP address or domain name is never encrypted: connect with the RustDesk ID instead. If you already used the ID, check the ID server and key in the settings."),
+        ("vault-insecure-tip", "This connection is not encrypted, so nothing was sent. On the same local network, connect by IP address without a proxy. Otherwise use the RustDesk ID, and check the ID server and key in the settings."),
         ("vault-unlinked-tip", "This password is not linked to this device."),
         ("vault-remote-clipboard-tip", "This password has non-ASCII characters, which a Wayland device receives through its clipboard. Nothing was sent."),
         ("vault-paste-tip", "Type the password here. During a session, copied text can be synced to the remote clipboard."),
