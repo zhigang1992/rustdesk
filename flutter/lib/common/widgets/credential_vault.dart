@@ -136,7 +136,7 @@ Future<void> handleSendSavedPassword(FFI ffi) async {
     } on VaultException catch (e) {
       if (e.code != VaultException.cancelled) {
         showToast(translate(vaultErrorTip(e.code)),
-            timeout: const Duration(seconds: 5));
+            timeout: const Duration(seconds: 8));
       }
     } finally {
       target.dispose();
