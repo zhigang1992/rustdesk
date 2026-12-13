@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/models/control_pad_model.dart';
 
 const List<String> kPadIconNames = [
@@ -19,6 +20,7 @@ const List<String> kPadIconNames = [
   'lock',
   'lock_open',
   'password',
+  'key',
   'security',
   'fingerprint',
   'back_hand',
@@ -68,6 +70,8 @@ IconData padIconData(String name) {
       return Icons.lock_open;
     case 'password':
       return Icons.password;
+    case 'key':
+      return Icons.key;
     case 'security':
       return Icons.security;
     case 'fingerprint':
@@ -135,7 +139,7 @@ class _PadEditorState extends State<PadEditor> {
   String _icon = 'keyboard';
   String _iconOn = 'mouse';
 
-  static const _groups = <String, List<PadAppAction>>{
+  static final _groups = <String, List<PadAppAction>>{
     'Canvas': [
       PadAppAction.resetCanvas,
       PadAppAction.lockCanvas,
@@ -151,6 +155,7 @@ class _PadEditorState extends State<PadEditor> {
       PadAppAction.ctrlAltDel,
       PadAppAction.lock,
       PadAppAction.osPassword,
+      if (isIOS) PadAppAction.savedPassword,
     ],
     'Session': [
       PadAppAction.disconnect,

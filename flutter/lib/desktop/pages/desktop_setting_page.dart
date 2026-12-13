@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
+import 'package:flutter_hbb/common/widgets/credential_vault.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
@@ -1003,6 +1004,10 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
                 more(context),
               ]),
             ),
+            if (credentialVaultSupported)
+              _Card(title: 'Saved passwords', children: [
+                _Button('Manage saved passwords', showCredentialVaultManager)
+              ]),
           ],
         )).marginOnly(bottom: _kListViewBottomMargin);
   }
