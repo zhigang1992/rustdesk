@@ -306,6 +306,8 @@ class FfiModel with ChangeNotifier {
   }
 
   clearPermissions() {
+    // Unknown again until the new connection reports it.
+    _secure = null;
     _inputBlocked = false;
     _permissions.clear();
   }

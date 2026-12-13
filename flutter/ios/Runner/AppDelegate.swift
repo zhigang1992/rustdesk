@@ -14,6 +14,7 @@ import Flutter
   ) -> Bool {
     flutterEngine.run()
     GeneratedPluginRegistrant.register(with: flutterEngine)
+    CredentialVaultChannel.register(with: flutterEngine.binaryMessenger)
     dummyMethodToEnforceBundling();
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

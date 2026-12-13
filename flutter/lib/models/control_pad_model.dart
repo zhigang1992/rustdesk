@@ -19,6 +19,7 @@ enum PadAppAction {
   ctrlAltDel,
   lock,
   osPassword,
+  savedPassword,
   elevation,
   fingerprint,
   blockInput,
@@ -226,6 +227,8 @@ String padAppActionLabel(PadAppAction a) {
       return 'Insert Lock';
     case PadAppAction.osPassword:
       return 'OS Password';
+    case PadAppAction.savedPassword:
+      return 'Send saved password';
     case PadAppAction.elevation:
       return 'Request Elevation';
     case PadAppAction.fingerprint:
@@ -295,6 +298,8 @@ String padAppActionIcon(PadAppAction a) {
       return 'lock';
     case PadAppAction.osPassword:
       return 'password';
+    case PadAppAction.savedPassword:
+      return 'key';
     case PadAppAction.elevation:
       return 'security';
     case PadAppAction.fingerprint:

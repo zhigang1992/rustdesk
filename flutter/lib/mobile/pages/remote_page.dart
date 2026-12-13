@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/control_pad.dart';
+import 'package:flutter_hbb/common/widgets/credential_vault.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse.dart';
@@ -676,6 +677,9 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
             break;
           case PadAppAction.osPassword:
             handleOsPasswordAction(sessionId, gFFI.dialogManager);
+            break;
+          case PadAppAction.savedPassword:
+            if (credentialVaultSupported) handleSendSavedPassword(gFFI);
             break;
           case PadAppAction.elevation:
             showRequestElevationDialog(sessionId, gFFI.dialogManager);

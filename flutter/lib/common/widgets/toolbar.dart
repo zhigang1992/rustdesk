@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
+import 'package:flutter_hbb/common/widgets/credential_vault.dart';
 import 'package:flutter_hbb/common/widgets/keystroke_input.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -399,6 +400,15 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
         onPressed: () => handleOsPasswordAction(sessionId, ffi.dialogManager),
       ),
     );
+  }
+  // saved passwords
+  if (credentialVaultSupported &&
+      isDefaultConn &&
+      pi.platform != kPeerPlatformAndroid &&
+      perms['keyboard'] != false) {
+    v.add(TTextMenu(
+        child: Text(translate('Send saved password')),
+        onPressed: () => handleSendSavedPassword(ffi)));
   }
   // paste
   if (isDefaultConn &&
