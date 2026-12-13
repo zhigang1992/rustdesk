@@ -140,9 +140,10 @@ String? vaultSendBlock({
   required bool keyboard,
   required bool? secure,
 }) {
-  if (!connected) return VaultException.sessionLost;
+  // `secure` is null while (re)connecting.
+  if (!connected || secure == null) return VaultException.sessionLost;
   if (viewOnly || !keyboard) return VaultException.noInput;
-  if (secure != true) return VaultException.insecure;
+  if (!secure) return VaultException.insecure;
   return null;
 }
 

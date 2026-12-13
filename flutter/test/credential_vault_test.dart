@@ -135,7 +135,7 @@ void main() {
     expect(block(viewOnly: true), VaultException.noInput);
     expect(block(keyboard: false), VaultException.noInput);
     expect(block(secure: false), VaultException.insecure);
-    expect(block(secure: null), VaultException.insecure);
+    expect(block(secure: null), VaultException.sessionLost);
   });
 
   test('native error codes reach the caller', () async {
