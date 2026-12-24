@@ -108,6 +108,7 @@ class _FileManagerPageState extends State<FileManagerPage>
     });
     Get.put<FFI>(_ffi, tag: 'ft_${widget.id}');
     WakelockManager.enable(_uniqueKey);
+    _ffi.ffiModel.wakelockKey = _uniqueKey;
     if (isWeb) {
       _ffi.ffiModel.updateEventListener(_ffi.sessionId, widget.id);
     }

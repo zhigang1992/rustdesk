@@ -123,6 +123,10 @@ class FfiModel with ChangeNotifier {
   DateTime? _offlineReconnectStartTime;
   bool _androidDocumentPickerActive = false;
   bool _androidDocumentPickerInterruptedConnection = false;
+  // Set by the page that holds this session's wakelock, so a lost connection
+  // releases it at once instead of when the user dismisses the error dialog.
+  UniqueKey? wakelockKey;
+  bool _wakelockReleasedOnDisconnect = false;
   bool _viewOnly = false;
   bool _showMyCursor = false;
   WeakReference<FFI> parent;
@@ -339,6 +343,7 @@ class FfiModel with ChangeNotifier {
       } else if (name == 'set_multiple_windows_session') {
         handleMultipleWindowsSession(evt, sessionId, peerId);
       } else if (name == 'peer_info') {
+        _restoreWakelockOnReconnect();
         handlePeerInfo(evt, peerId, false);
       } else if (name == 'sync_peer_info') {
         handleSyncPeerInfo(evt, sessionId, peerId);
@@ -912,6 +917,10 @@ class FfiModel with ChangeNotifier {
       parent.target?.inputModel.setRelativeMouseMode(false);
     }
 
+    if (title == 'Connection Error') {
+      _releaseWakelockOnDisconnect();
+    }
+
     if (type == 're-input-password') {
       wrongPasswordDialog(sessionId, dialogManager, type, title, text);
     } else if (type == 'input-2fa') {
@@ -971,6 +980,26 @@ class FfiModel with ChangeNotifier {
       }
       showMsgBox(sessionId, type, title, text, link, hasRetry, dialogManager);
     }
+  }
+
+  // A "Connection Error" means the session is gone (e.g. the remote side closed
+  // it for inactivity), but the page and its wakelock stay until the user
+  // presses OK, which could keep this machine awake indefinitely.
+  void _releaseWakelockOnDisconnect() {
+    final key = wakelockKey;
+    if (key == null || !WakelockManager.isHeldBy(key)) return;
+    WakelockManager.disable(key);
+    _wakelockReleasedOnDisconnect = true;
+  }
+
+  // peer_info arrives on every successful (re)connect, e.g. after Reconnect
+  // or an auto retry from the error dialog.
+  void _restoreWakelockOnReconnect() {
+    final key = wakelockKey;
+    if (!_wakelockReleasedOnDisconnect || key == null) return;
+    _wakelockReleasedOnDisconnect = false;
+    if (parent.target?.closed == true) return;
+    WakelockManager.enable(key);
   }
 
   void resetRestartReconnectState() {

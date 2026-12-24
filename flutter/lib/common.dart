@@ -2773,6 +2773,9 @@ class WakelockManager {
     }
   }
 
+  static bool isHeldBy(UniqueKey key) =>
+      isDesktop ? _enabledKeys.contains(key) : _enabled;
+
   static void disable(UniqueKey key) {
     if (isDesktop) {
       _enabledKeys.remove(key);
