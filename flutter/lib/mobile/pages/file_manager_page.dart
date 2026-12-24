@@ -256,6 +256,7 @@ class _FileManagerPageState extends State<FileManagerPage> {
     });
     gFFI.ffiModel.updateEventListener(gFFI.sessionId, widget.id);
     WakelockManager.enable(_uniqueKey);
+    gFFI.ffiModel.wakelockKey = _uniqueKey;
   }
 
   @override

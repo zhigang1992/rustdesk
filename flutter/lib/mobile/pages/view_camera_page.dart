@@ -100,6 +100,7 @@ class _ViewCameraPageState extends State<ViewCameraPage>
           .showLoading(translate('Connecting...'), onCancel: closeConnection);
     });
     WakelockManager.enable(_uniqueKey);
+    gFFI.ffiModel.wakelockKey = _uniqueKey;
     _physicalFocusNode.requestFocus();
     gFFI.inputModel.listenToMouse(true);
     gFFI.qualityMonitorModel.checkShowQualityMonitor(sessionId);
